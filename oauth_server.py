@@ -4,7 +4,7 @@ import os
 #the file is create for oauth server for issue #9 
 #in order to manage the OAuth flow with Spotify
 #THERE ARE CHANCES OF ERROR WHICH I AM FACING RIGHT NOW
-
+#ISSUE 10 IS CREATED TO FIX THIS
 app = Flask(__name__)
 
 # Spotify credentials
@@ -55,7 +55,7 @@ def callback():
 
     return "✅ Spotify account connected! You can return to Discord."
 
-
+#here tried cresating the user profile bu adding the auth from the user tokens
 @app.route("/token-status")
 def token_status():
     discord_id = request.args.get("discord_id")
@@ -64,3 +64,26 @@ def token_status():
 
 if __name__ == "__main__":
     app.run(port=5000, debug=True)
+SPOTIFY_ME_URL = "https://api.spotify.com/v1/me"
+
+@app.route("/me")
+def get_user_profile():
+    discord_id = request.args.get("discord_id")
+
+    if discord_id not in user_tokens:
+        return jsonify({"error": "User not authenticated"}), 401
+
+    access_token = user_tokens[discord_id]["access_token"]
+
+    response = requests.get(
+        SPOTIFY_ME_URL,
+        headers={
+            "Authorization": f"Bearer {access_token}"
+        },
+        timeout=5,
+    )
+
+    if response.status_code != 200:
+        return jsonify({"error": "Failed to fetch user profile"}), 400
+
+    return response.json()
