@@ -7,6 +7,7 @@ with open("config.json") as f:
     config = json.load(f)
 
 TOKEN = config["DISCORD_TOKEN"]
+#change 2
 BOT_ID = config["DISCORD_BOT_ID"]
 
 bot = commands.Bot(
