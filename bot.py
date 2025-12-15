@@ -1,4 +1,5 @@
 import json
+import random
 
 import discord
 from discord.ext import commands
@@ -15,6 +16,23 @@ bot = commands.Bot(
     is_case_insensitive=True,
     intents=discord.Intents.all(),
 )
+#To add the button
+class button(discord.ui.View):
+    def __init__(self):
+        super().__init__()
+
+        style = random.choice([
+            discord.ButtonStyle.blurple,
+            discord.ButtonStyle.red,
+            discord.ButtonStyle.green
+        ])
+
+        self.add_item(
+            discord.ui.Button(
+                label="Guess Song",
+                style=style
+            )
+        )
 
 
 @bot.event
@@ -29,7 +47,7 @@ async def on_ready():
     description="Guess the song from the lyrics. Requires spotify oauth connection.",
 )
 async def guess(interaction: discord.Interaction):
-    await interaction.response.send_message("To be implemented...")
-
+    await interaction.response.send_message("Click the button")
+    view=button()
 
 bot.run(TOKEN)
