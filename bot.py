@@ -8,13 +8,14 @@ with open("config.json") as f:
     config = json.load(f)
 
 
-# for issue #2
+# for issue #6 adding placeholder content
 class SecureView(discord.ui.View):
     # THIS FUNction is used here to ensure user can interact with only their view
 
     def __init__(self, user: discord.User, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.user = user
+        self.hints_used = 0  
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
 
@@ -26,13 +27,16 @@ class SecureView(discord.ui.View):
             return False
         return True
 
+    def use_hint(self) -> None:
+        self.hints_used += 1
+
 
 def random_button_style() -> discord.ButtonStyle:
     return random.choice(
         [discord.ButtonStyle.blurple, discord.ButtonStyle.red, discord.ButtonStyle.green]
     )
 
-#the button option added as the issue #5"
+#the button option added as the issue #5
 class RandomButton(discord.ui.Button):
     def __init__(self, label: str):
         super().__init__(label=label, style=random_button_style())
