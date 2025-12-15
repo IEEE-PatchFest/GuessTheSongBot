@@ -2,15 +2,17 @@ import json
 
 import discord
 from discord.ext import commands
+from discord  import app_commands
 
 with open("config.json") as f:
     config = json.load(f)
 
 TOKEN = config["DISCORD_TOKEN"]
 BOT_ID = config["DISCORD_BOT_ID"]
-
+intents = discord.Intents.default()
+intents.message_content = True
 bot = commands.Bot(
-    command_prefix=None,
+    command_prefix="!",
     help_command=None,
     is_case_insensitive=True,
     intents=discord.Intents.all(),
