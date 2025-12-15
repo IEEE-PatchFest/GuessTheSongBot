@@ -102,3 +102,13 @@ async def guess(interaction: discord.Interaction):
 
 
 bot.run(TOKEN)
+#MADE changes for issue 9 in order to manage oauth flow with spotify
+@bot.tree.command(name="login", description="Connect your Spotify account")
+async def login(interaction: discord.Interaction):
+    oauth_url = f"http://localhost:5000/login?discord_id={interaction.user.id}"
+
+    await interaction.response.send_message(
+        f"🔐 Click below to connect your Spotify account:\n{oauth_url}",
+        ephemeral=True,
+    )
+
