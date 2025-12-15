@@ -20,6 +20,7 @@ bot = commands.Bot(
 class button(discord.ui.View):
     def __init__(self):
         super().__init__()
+        self.guesses = 0   
 
         style = random.choice([
             discord.ButtonStyle.blurple,
@@ -27,11 +28,20 @@ class button(discord.ui.View):
             discord.ButtonStyle.green
         ])
 
-        self.add_item(
-            discord.ui.Button(
-                label="Guess Song",
-                style=style
-            )
+        self.button = discord.ui.Button(
+            label="Guess Song",
+            style=style
+        )
+
+        self.button.callback = self.on_click
+        self.add_item(self.button)
+
+    async def on_click(self, interaction: discord.Interaction):
+        self.guesses += 1 
+
+        await interaction.response.send_message(
+            f"Guess count: {self.guesses}",
+            ephemeral=True
         )
 
 
