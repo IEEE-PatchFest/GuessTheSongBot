@@ -15,7 +15,8 @@ class SecureView(discord.ui.View):
     def __init__(self, user: discord.User, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.user = user
-        self.hints_used = 0  
+        self.hints_used = 0
+        self.guesses = 0  # counter for guesses per song for error 7git
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
 
@@ -29,6 +30,9 @@ class SecureView(discord.ui.View):
 
     def use_hint(self) -> None:
         self.hints_used += 1
+
+    def use_guess(self) -> None:
+        self.guesses += 1
 
 
 def random_button_style() -> discord.ButtonStyle:
