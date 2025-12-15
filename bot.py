@@ -36,17 +36,30 @@ async def on_ready():
 
 @bot.tree.command(
     name="guess",
-    description="Guess the song from the lyrics. Requires spotify oauth connection.",
+    description="Guess the song from the lyrics. Optionally provide a Spotify playlist.",
 )
-async def guess(interaction: discord.Interaction):
+async def guess(interaction: discord.Interaction, playlist: str = None):
     if not spotify_client:
         await interaction.response.send_message("Spotify is not configured.", sensitive=True)
         return
 
-    #  verify we can find a song.
     await interaction.response.defer()
-    
-    #  test search to prove connection works
+
+    if playlist:
+        #  extract ID if a URL is provided
+        if "spotify.com" in playlist or "http" in playlist:
+            # Try to grab the last part. 
+            playlist = playlist.split("/")[-1].split("?")[0]
+        
+        result = await spotify_client.get_playlist(playlist)
+        if not result:
+            await interaction.followup.send("⚠️ Invalid playlist URL or ID. Please check the link and try again.")
+            return
+        
+        await interaction.followup.send(f"✅ Loaded playlist: **{result.get('name', 'Unknown')}** with {result['tracks']['total']} tracks.")
+        return
+
+    # Default test track if no playlist provided
     track = await spotify_client.search_track("Shape of You")
     
     if track:

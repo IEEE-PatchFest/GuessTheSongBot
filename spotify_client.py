@@ -73,25 +73,47 @@ class SpotifyClient:
                 # Retry request
                 async with session.request(method, url, **kwargs) as retry_response:
                     if retry_response.status != 200:
-                         # If it still fails, return the response object to be handled by caller, 
-                         # or raise exception. For now, returning response to let caller inspect.
+                         #  returning response to let caller inspect.
                          pass
                     return await retry_response.json()
             
            
+            if response.status == 404:
+                _log.warning(f"Resource not found: {endpoint}")
+                return None
+            
+            if response.status == 400:
+                _log.warning(f"Bad request for: {endpoint} (likely invalid ID)")
+                return None
+            
             try:
                 return await response.json()
             except:
+                _log.error("Failed to parse JSON response")
                 return None
 
     async def search_track(self, query):
         """Search for a track by query string."""
+        if not query:
+            return None
         data = await self._make_request("GET", "/search", params={"q": query, "type": "track", "limit": 1})
         if data and "tracks" in data and "items" in data["tracks"]:
             items = data["tracks"]["items"]
             if items:
                 return items[0]
         return None
+
+    async def get_playlist(self, playlist_id):
+        """Fetch a playlist by ID."""
+        return await self._make_request("GET", f"/playlists/{playlist_id}")
+
+    async def get_album(self, album_id):
+        """Fetch an album by ID."""
+        return await self._make_request("GET", f"/albums/{album_id}")
+
+    async def get_artist(self, artist_id):
+        """Fetch an artist by ID."""
+        return await self._make_request("GET", f"/artists/{artist_id}")
 
     async def close(self):
         if self.session:
