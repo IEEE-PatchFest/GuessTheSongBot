@@ -1,11 +1,27 @@
 import json
 import random
-
+import requests #added for the issue 8
 import discord
 from discord.ext import commands
 
 with open("config.json") as f:
     config = json.load(f)
+#i have the api call function here
+#the api thing wasnt working so i wasnt getting the token api due to some unknown error so i have added the sample thing here 
+#my solution here implements the basic ideas.
+SPOTIFY_OAUTH_API = "https://accounts.spotify.com/api/token"
+
+def check_oauth_api_reachability():
+    try:
+        response = requests.get(SPOTIFY_OAUTH_API, timeout=5)
+        if response.status_code == 200:
+            print("[STARTUP] Spotify OAuth API is reachable.")
+        else:
+            print(
+                f"[STARTUP] Spotify OAuth API reachable but returned status {response.status_code}."
+            )
+    except requests.exceptions.RequestException as e:
+        print(f"[STARTUP] Spotify OAuth API is NOT reachable: {e}")
 
 
 # for issue #6 adding placeholder content
