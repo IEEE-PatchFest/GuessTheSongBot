@@ -87,3 +87,34 @@ def get_user_profile():
         return jsonify({"error": "Failed to fetch user profile"}), 400
 
     return response.json()
+SPOTIFY_ARTIST_ALBUMS_URL = "https://api.spotify.com/v1/artists/{artist_id}/albums"
+
+@app.route("/artist-albums")
+def get_artist_albums():
+    discord_id = request.args.get("discord_id")
+    artist_id = request.args.get("artist_id")
+
+    if not discord_id or not artist_id:
+        return jsonify({"error": "Missing parameters"}), 400
+
+    if discord_id not in user_tokens:
+        return jsonify({"error": "User not authenticated"}), 401
+
+    access_token = user_tokens[discord_id]["access_token"]
+
+    response = requests.get(
+        SPOTIFY_ARTIST_ALBUMS_URL.format(artist_id=artist_id),
+        headers={
+            "Authorization": f"Bearer {access_token}"
+        },
+        params={
+            "include_groups": "album,single",
+            "limit": 50
+        },
+        timeout=5,
+    )
+
+    if response.status_code != 200:
+        return jsonify({"error": "Failed to fetch albums"}), 400
+
+    return response.json()

@@ -111,4 +111,28 @@ async def login(interaction: discord.Interaction):
         f"🔐 Click below to connect your Spotify account:\n{oauth_url}",
         ephemeral=True,
     )
+#this has been added to solve the issue #11 of fetching the artist from spotify
 
+S@bot.tree.command(
+    name="artist_albums",
+    description="Fetch all albums of a Spotify artist",
+)
+async def artist_albums(
+    interaction: discord.Interaction,
+    artist_id: str,
+):
+    albums = fetch_artist_albums(interaction.user.id, artist_id)
+
+    if not albums:
+        await interaction.response.send_message(
+            "❌ Unable to fetch albums. Make sure you are logged in.",
+            ephemeral=True,
+        )
+        return
+
+    album_names = [album["name"] for album in albums[:10]]
+
+    await interaction.response.send_message(
+        "🎵 **Artist Albums:**\n" + "\n".join(album_names),
+        ephemeral=True,
+    )
