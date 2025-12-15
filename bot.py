@@ -1,4 +1,5 @@
 import json
+import textwrap
 
 import discord
 from discord.ext import commands
@@ -29,7 +30,23 @@ async def on_ready():
     description="Guess the song from the lyrics. Requires spotify oauth connection.",
 )
 async def guess(interaction: discord.Interaction):
-    await interaction.response.send_message("To be implemented...")
+    description = textwrap.dedent(
+        """
+        Select a category to start guessing!
+
+        - **Artist**: Guess songs from a specific artist.
+        - **Album**: Guess songs from a specific album.
+        - **Liked Songs**: Guess from your liked songs on Spotify.
+        - **Playlist**: Guess songs from one of your playlists.
+        - **Trending Songs**: Guess from currently trending songs.
+        """
+    )
+    embed = discord.Embed(
+        title="🎵 Guess The Song 🎵",
+        description=description.strip(),
+        color=discord.Color.green(),
+    )
+    await interaction.response.send_message(embed=embed)
 
 
 bot.run(TOKEN)
