@@ -1,4 +1,5 @@
 import json
+import random
 
 import discord
 from discord.ext import commands
@@ -6,16 +7,17 @@ from discord.ext import commands
 with open("config.json") as f:
     config = json.load(f)
 
-#for issue #2
+
+# for issue #2
 class SecureView(discord.ui.View):
-    #THIS FUNction is used here to ensure user can interact with only their view
+    # THIS FUNction is used here to ensure user can interact with only their view
 
     def __init__(self, user: discord.User, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.user = user
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
-        
+
         if interaction.user.id != self.user.id:
             await interaction.response.send_message(
                 f"Only <@{self.user.id}> can interact with this.",
@@ -23,6 +25,28 @@ class SecureView(discord.ui.View):
             )
             return False
         return True
+
+
+def random_button_style() -> discord.ButtonStyle:
+    return random.choice(
+        [discord.ButtonStyle.blurple, discord.ButtonStyle.red, discord.ButtonStyle.green]
+    )
+
+#the button option added as the issue #5"
+class RandomButton(discord.ui.Button):
+    def __init__(self, label: str):
+        super().__init__(label=label, style=random_button_style())
+
+    async def callback(self, interaction: discord.Interaction):
+        await interaction.response.send_message(f"You clicked {self.label}", ephemeral=True)
+
+
+class RandomView(SecureView):
+    def __init__(self, user: discord.User):
+        super().__init__(user)
+        for i in range(3):
+            self.add_item(RandomButton(label=f"Option {i+1}"))
+
 
 TOKEN = config["DISCORD_TOKEN"]
 BOT_ID = config["DISCORD_BOT_ID"]
@@ -47,7 +71,10 @@ async def on_ready():
     description="Guess the song from the lyrics. Requires spotify oauth connection.",
 )
 async def guess(interaction: discord.Interaction):
-    await interaction.response.send_message("To be implemented...")
+    await interaction.response.send_message(
+        "Guessing UI (demo):",
+        view=RandomView(interaction.user),
+    )
 
 
 bot.run(TOKEN)
