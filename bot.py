@@ -6,6 +6,24 @@ from discord.ext import commands
 with open("config.json") as f:
     config = json.load(f)
 
+#for issue #2
+class SecureView(discord.ui.View):
+    #THIS FUNction is used here to ensure user can interact with only their view
+
+    def __init__(self, user: discord.User, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        
+        if interaction.user.id != self.user.id:
+            await interaction.response.send_message(
+                f"Only <@{self.user.id}> can interact with this.",
+                ephemeral=True,
+            )
+            return False
+        return True
+
 TOKEN = config["DISCORD_TOKEN"]
 BOT_ID = config["DISCORD_BOT_ID"]
 
