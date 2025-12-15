@@ -3,6 +3,8 @@ import json
 import discord
 from discord.ext import commands
 
+from views import GameView
+
 with open("config.json") as f:
     config = json.load(f)
 
@@ -29,7 +31,8 @@ async def on_ready():
     description="Guess the song from the lyrics. Requires spotify oauth connection.",
 )
 async def guess(interaction: discord.Interaction):
-    await interaction.response.send_message("To be implemented...")
+    view = GameView()
+    await interaction.response.send_message("Guess the song!", view=view)
 
 
 bot.run(TOKEN)
