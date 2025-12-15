@@ -1,0 +1,4 @@
+discord.py
+requests
+PyNaCl # for voice support
+yt-dlp # for fetching audio streams from YouTube and others
