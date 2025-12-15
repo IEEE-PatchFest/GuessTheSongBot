@@ -1,0 +1,66 @@
+from flask import Flask, redirect, request, jsonify
+import requests
+import os
+#the file is create for oauth server for issue #9 
+#in order to manage the OAuth flow with Spotify
+#THERE ARE CHANCES OF ERROR WHICH I AM FACING RIGHT NOW
+
+app = Flask(__name__)
+
+# Spotify credentials
+CLIENT_ID = os.getenv("SPOTIFY_CLIENT_ID")
+CLIENT_SECRET = os.getenv("SPOTIFY_CLIENT_SECRET")
+REDIRECT_URI = "http://localhost:5000/callback"
+
+SPOTIFY_AUTH_URL = "https://accounts.spotify.com/authorize"
+SPOTIFY_TOKEN_URL = "https://accounts.spotify.com/api/token"
+
+# In-memory store (replace with DB later)
+user_tokens = {}
+
+@app.route("/login")
+def login():
+    discord_id = request.args.get("discord_id")
+
+    auth_url = (
+        f"{SPOTIFY_AUTH_URL}"
+        f"?client_id={CLIENT_ID}"
+        f"&response_type=code"
+        f"&redirect_uri={REDIRECT_URI}"
+        f"&scope=user-library-read playlist-read-private"
+        f"&state={discord_id}"
+    )
+    return redirect(auth_url)
+
+
+@app.route("/callback")
+def callback():
+    code = request.args.get("code")
+    discord_id = request.args.get("state")
+
+    token_response = requests.post(
+        SPOTIFY_TOKEN_URL,
+        data={
+            "grant_type": "authorization_code",
+            "code": code,
+            "redirect_uri": REDIRECT_URI,
+            "client_id": CLIENT_ID,
+            "client_secret": CLIENT_SECRET,
+        },
+        timeout=5,
+    )
+
+    token_data = token_response.json()
+    user_tokens[discord_id] = token_data
+
+    return "✅ Spotify account connected! You can return to Discord."
+
+
+@app.route("/token-status")
+def token_status():
+    discord_id = request.args.get("discord_id")
+    return jsonify({"connected": discord_id in user_tokens})
+
+
+if __name__ == "__main__":
+    app.run(port=5000, debug=True)
