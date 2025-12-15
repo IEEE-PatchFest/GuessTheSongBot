@@ -2,7 +2,8 @@ import json
 
 import discord
 from discord.ext import commands
-
+from discord import app_commands
+import random
 with open("config.json") as f:
     config = json.load(f)
 
@@ -23,6 +24,23 @@ async def on_ready():
     synced = await bot.tree.sync()
     print(f"Synced {len(synced)} commands")
 
+MUSIC_CATEGORIES = {
+    "artist": "Artist",
+    "album": "Album",
+    "liked songs": "Liked songs",
+    "playlist": "Playlist",
+    "trending": "Trending",
+
+}
+def create_callback(self, category, name):
+        async def callback(interaction: discord.Interaction):
+            self.selected_category = category
+            await interaction.response.edit_message(
+                content=f"✅ Selected category: *{name}*",
+                view=None
+            )
+            self.stop()
+        return callback
 
 @bot.tree.command(
     name="guess",
